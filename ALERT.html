@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <title>Gajni Planner</title>
+    
+    <link rel="manifest" href="manifest.json">
+
+    <style>
+        body {
+            background-color: #2e2a4a; 
+            font-family: "Times New Roman", Times, serif;
+            color: #FFFFFF;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;    
+            justify-content: center;
+            min-height: 100vh;
+            overflow-x: hidden; /* Stops side-scrolling */
+        }
+
+        .home-container {
+            width: 90%; /* Uses phone width properly */
+            max-width: 400px;
+            text-align: center;
+        }
+
+        h1 { font-size: 2.5rem; color: #da70d6; margin-bottom: 30px; }
+
+        .nav-box {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .menu-btn {
+            color: #da70d6;
+            text-decoration: none;
+            font-weight: bold;
+            padding: 20px;
+            border: 2px solid #da70d6;
+            border-radius: 15px;
+            font-size: 20px;
+            transition: 0.3s;
+            background: rgba(255, 255, 255, 0.05);
+        }
+
+        .menu-btn:hover {
+            background-color: #da70d6;
+            color: white;
+            box-shadow: 0 0 20px #da70d6;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="home-container">
+        <h1>GAJNI</h1>
+        <div class="nav-box">
+            <a href="DP.html" class="menu-btn">Daily Planner</a>
+            <a href="WP.html" class="menu-btn">Weekly Planner</a>
+        </div>
+    </div>
+
+</body>
+</html>

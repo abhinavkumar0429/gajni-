@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    
+    <style>
+        body {
+            background-color: #2e2a4a; 
+            font-family: "Times New Roman", Times, serif;
+            color: #FFFFFF;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;    
+            padding-top: 70px; /* Space for the fixed nav */
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* Top Navigation - Adjusted for mobile touch */
+        .top-nav { 
+            position: fixed; 
+            top: 0; 
+            width: 100%;
+            background: rgba(46, 42, 74, 0.95);
+            display: flex; 
+            justify-content: center;
+            gap: 8px; 
+            padding: 10px 0;
+            z-index: 1000; 
+            border-bottom: 1px solid #da70d6;
+        }
+
+        .btn {
+            color: #da70d6; text-decoration: none; font-weight: bold;
+            padding: 8px 12px; border: 1.5px solid #da70d6; 
+            border-radius: 20px; font-size: 12px; transition: 0.3s;
+            background: transparent; cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn:hover { background-color: #da70d6; color: white; }
+
+        #back-live-btn { border-color: #00ffcc; color: #00ffcc; display: none; }
+
+        /* Main Container - Now responsive */
+        .weekly-container { 
+            width: 95%; 
+            max-width: 600px; 
+            margin-bottom: 40px; 
+        }
+
+        .planner-box { 
+            background: rgba(255, 255, 255, 0.05); 
+            border: 2px solid #da70d6; 
+            border-radius: 15px; 
+            padding: 15px;
+            box-sizing: border-box;
+        }
+
+        h1 { font-size: 24px; margin-bottom: 10px; text-align: center; color: #da70d6; }
+        .status-msg { text-align: center; color: #da70d6; font-style: italic; font-size: 14px; margin-bottom: 10px; height: 20px; }
+
+        textarea {
+            width: 100%; height: 300px;
+            background: transparent; border: none; color: white;
+            font-size: 16px; line-height: 1.6; outline: none;
+            resize: none; font-family: inherit;
+            box-sizing: border-box;
+        }
+
+        /* History Section */
+        #history-section { width: 95%; max-width: 600px; border-top: 1px solid #da70d6; padding-top: 20px; text-align: center; }
+        .history-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-top: 10px; }
+        
+        .history-item { 
+            display: flex; align-items: center; 
+            background: rgba(218, 112, 214, 0.2); border-radius: 15px; 
+            border: 1px solid #da70d6; font-size: 12px;
+        }
+        .history-text { padding: 5px 10px; cursor: pointer; }
+        .del-btn { background: rgba(255,0,0,0.3); border: none; color: white; padding: 5px 8px; cursor: pointer; border-radius: 0 15px 15px 0; }
+
+        .clear-all { margin-top: 20px; color: #ff4d4d; background: none; border: 1px solid #ff4d4d; padding: 5px 15px; border-radius: 20px; font-size: 11px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+    <div class="top-nav">
+        <button id="back-live-btn" class="btn" onclick="loadCurrent()">← Current Week</button>
+        <button class="btn" onclick="archiveWeek()">Archive Week</button>
+        <a href="index.html" class="btn">Home</a>
+        <a href="DP.html" class="btn">Daily</a>
+    </div>
+
+    <div class="weekly-container">
+        <h1>Weekly Planner</h1>
+        <div id="status" class="status-msg">Live Draft</div>
+        <div class="planner-box">
+            <textarea id="weekly-input" placeholder="Start writing your weekly goals..." oninput="saveCurrent()"></textarea>
+        </div>
+    </div>
+
+    <div id="history-section">
+        <h3>Archived Weeks</h3>
+        <div id="history-list" class="history-container"></div>
+        <button class="clear-all" onclick="clearAllHistory()">Clear All History</button>
+    </div>
+
+    <script>
+        const area = document.getElementById('weekly-input');
+        const status = document.getElementById('status');
+        const backBtn = document.getElementById('back-live-btn');
+        let isViewingHistory = false;
+
+        function saveCurrent() {
+            if (isViewingHistory) return;
+            localStorage.setItem('gajni_weekly_text', area.value);
+        }
+
+        function loadCurrent() {
+            isViewingHistory = false;
+            backBtn.style.display = 'none';
+            area.readOnly = false;
+            status.innerText = "Live Draft";
+            status.style.color = "#da70d6";
+            area.value = localStorage.getItem('gajni_weekly_text') || "";
+            renderHistory();
+        }
+
+        function archiveWeek() {
+            const content = area.value.trim();
+            if (!content) return alert("Planner is empty!");
+            
+            if (confirm("Archive this week and start a fresh one?")) {
+                const history = JSON.parse(localStorage.getItem('gajni_weekly_hist')) || [];
+                const dateLabel = new Date().toLocaleDateString();
+                history.push({ date: dateLabel, data: content });
+                localStorage.setItem('gajni_weekly_hist', JSON.stringify(history));
+                
+                area.value = "";
+                saveCurrent();
+                loadCurrent();
+            }
+        }
+
+        function renderHistory() {
+            const history = JSON.parse(localStorage.getItem('gajni_weekly_hist')) || [];
+            const histList = document.getElementById('history-list');
+            histList.innerHTML = '';
+            history.forEach((item, index) => {
+                const div = document.createElement('div');
+                div.className = 'history-item';
+                div.innerHTML = `
+                    <div class="history-text" onclick='showHistory(${index})'>${item.date}</div>
+                    <button class="del-btn" onclick="deleteHistory(${index})">×</button>
+                `;
+                histList.appendChild(div);
+            });
+        }
+
+        function showHistory(index) {
+            const history = JSON.parse(localStorage.getItem('gajni_weekly_hist')) || [];
+            const item = history[index];
+            isViewingHistory = true;
+            backBtn.style.display = 'block';
+            area.readOnly = true;
+            status.innerText = "Viewing Archive: " + item.date;
+            status.style.color = "#00ffcc";
+            area.value = item.data;
+        }
+
+        function deleteHistory(index) {
+            if (confirm("Delete this archive?")) {
+                let history = JSON.parse(localStorage.getItem('gajni_weekly_hist')) || [];
+                history.splice(index, 1);
+                localStorage.setItem('gajni_weekly_hist', JSON.stringify(history));
+                loadCurrent();
+            }
+        }
+
+        function clearAllHistory() {
+            if (confirm("Wipe all archived weeks?")) {
+                localStorage.removeItem('gajni_weekly_hist');
+                loadCurrent();
+            }
+        }
+
+        // Initialize
+        loadCurrent();
+    </script>
+</body>
+</html>
